@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronómetro de Competencia - Sistemas I</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background: #f0f2f5; }
+        .container { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 20px; width: 90%; max-width: 500px; }
+        #display { font-size: 3rem; font-weight: bold; color: #1a73e8; margin: 1rem 0; text-align: center; }
+        .controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+        button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; }
+        .btn-start { background: #34a853; color: white; }
+        .btn-capture { background: #fbbc05; color: black; }
+        .btn-reset { background: #ea4335; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border-bottom: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #1a73e8; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cronómetro</h1>
+        <div id="display">00:00:00.00</div>
+        
+        <div class="controls">
+            <button class="btn-start" onclick="startStop()">Iniciar/Pausar</button>
+            <button class="btn-capture" onclick="captureTime()">Capturar</button>
+            <button class="btn-reset" onclick="reset()">Reiniciar</button>
+        </div>
+
+        <table id="results">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tiempo</th>
+                    <th>Dif. c/ Primero</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        let startTime, elapsedTime = 0, timerInterval;
+        let laps = [];
+
+        function timeToString(time) {
+            let diffInHrs = time / 3600000;
+            let hh = Math.floor(diffInHrs);
+            let diffInMin = (diffInHrs - hh) * 60;
+            let mm = Math.floor(diffInMin);
+            let diffInSec = (diffInMin - mm) * 60;
+            let ss = Math.floor(diffInSec);
+            let diffInMs = (diffInSec - ss) * 100;
+            let ms = Math.floor(diffInMs);
+            return `${hh.toString().padStart(2, "0")}:${mm.toString().padStart(2, "0")}:${ss.toString().padStart(2, "0")}.${ms.toString().padStart(2, "0")}`;
+        }
+
+        function startStop() {
+            if (!timerInterval) {
+                startTime = Date.now() - elapsedTime;
+                timerInterval = setInterval(() => {
+                    elapsedTime = Date.now() - startTime;
+                    document.getElementById("display").innerHTML = timeToString(elapsedTime);
+                }, 10);
+            } else {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function captureTime() {
+            if (elapsedTime === 0) return;
+            laps.push(elapsedTime);
+            updateTable();
+        }
+
+        function updateTable() {
+            const tbody = document.querySelector("#results tbody");
+            tbody.innerHTML = "";
+            const firstTime = laps[0];
+
+            laps.forEach((time, index) => {
+                let diff = index === 0 ? "---" : `+${((time - firstTime) / 1000).toFixed(2)}s`;
+                let row = `<tr><td>${index + 1}</td><td>${timeToString(time)}</td><td>${diff}</td></tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function reset() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            elapsedTime = 0;
+            laps = [];
+            document.getElementById("display").innerHTML = "00:00:00.00";
+            document.querySelector("#results tbody").innerHTML = "";
+        }
+    </script>
+</body>
+</html>
